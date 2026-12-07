@@ -238,3 +238,9 @@ Source revision: [`c23fcd7`](https://github.com/amirnasresfahani01/house-price-p
 | Test RMSE | 88667.17 | 36453.25 |
 
 Five-fold means are not confidence intervals. The single held-out split does not establish performance on other housing markets. Results are recorded from the cited Ubuntu execution and may vary slightly across environments. See the run for evidence rather than treating this table as a live status indicator.
+
+### Visual evaluation
+
+![Verified baseline evaluation](assets/verified-baseline-evaluation.svg)
+
+[Read the visual evaluation report](docs/verified-baseline-evaluation.md).

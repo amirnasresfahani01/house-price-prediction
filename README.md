@@ -213,3 +213,15 @@ loading or creating a serialized model. The printed baseline is separate
 from the historical notebook results.
 
 In the verified Windows run, Ridge reached MAE 22,330.84 and RMSE 36,453.10 on 292 held-out rows. The median baseline reached MAE 59,568.25 and RMSE 88,667.17 on the same split.
+
+### Evaluation protocol
+
+The fixed 80/20 split uses random seed 42. The training portion is evaluated with shuffled five-fold KFold cross-validation (seed 42). Each Ridge fold fits its own preprocessing pipeline; the held-out test portion is excluded from cross-validation. Both Ridge and the median baseline report mean validation MAE and RMSE alongside final held-out MAE and RMSE.
+
+| JSON field | Meaning |
+| --- | --- |
+| `cv_mae_mean` | Mean validation absolute error across five training folds |
+| `cv_rmse_mean` | Mean of the five validation RMSE values |
+| `mae`, `rmse` | Errors on the independent test split |
+
+Missing required columns or missing/non-numeric target values are rejected. The previously documented Windows figures are historical held-out results, not newly measured cross-validation results. See the [CI workflow](.github/workflows/baseline.yml) for automated execution.

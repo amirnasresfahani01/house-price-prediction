@@ -193,3 +193,21 @@ Possible improvements to this project include:
 ## Author
 
 Amir Nasr Esfahani
+
+
+## Run the regression baseline
+
+Use Python 3.12 in a local virtual environment and run:
+
+```bash
+python -m pip install -r requirements-baseline.txt
+python -m src.train_model
+```
+
+The command trains a Ridge model and a median baseline on the same seeded
+80/20 split. Imputation, scaling, and neighborhood encoding fit only on the
+training split. It prints held-out MAE and RMSE in sale-price units without
+loading or creating a serialized model. The printed baseline is separate
+from the historical notebook results.
+
+In the verified Windows run, Ridge reached MAE 22,330.84 and RMSE 36,453.10 on 292 held-out rows. The median baseline reached MAE 59,568.25 and RMSE 88,667.17 on the same split.

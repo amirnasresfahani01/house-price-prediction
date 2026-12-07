@@ -5,3 +5,27 @@ __pycache__/
 .env
 venv/
 .venv/
+
+# Local environments, credentials, caches and generated outputs
+*.py[codz]
+.env.*
+!.env.example
+.envrc
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+.streamlit/secrets.toml
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+Thumbs.db
+/outputs/
+/private/
+*.log
+/models/*.pkl
+/models/*.joblib

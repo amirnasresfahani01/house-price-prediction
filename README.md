@@ -1,5 +1,7 @@
 # House Price Prediction — End-to-End Data Science Project
 
+[![Automated checks](https://github.com/amirnasresfahani01/house-price-prediction/actions/workflows/baseline.yml/badge.svg?branch=main)](https://github.com/amirnasresfahani01/house-price-prediction/actions/workflows/baseline.yml)
+
 ## Project Overview
 
 This project demonstrates a complete **end-to-end data science workflow** for predicting house prices using the Ames Housing dataset.
@@ -161,7 +163,7 @@ The best-performing model was saved for future predictions:
 
 models/best_house_price_model.pkl
 
-This saved model can be loaded later to generate predictions on new housing data.
+The historical serialized model is retained for reference. Pickle deserialization can execute arbitrary code; do not load untrusted model artifacts. Prefer the reproducible baseline below, which trains from source without loading a pickle.
 
 ---
 

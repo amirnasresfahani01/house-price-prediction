@@ -1,0 +1,52 @@
+name: Baseline documentation pilot
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/baseline-docs-pilot.yml'
+      - 'scripts/baseline_docs_pilot.py'
+      - 'README.md'
+      - '.github/workflows/baseline.yml'
+      - 'tests/test_baseline.py'
+      - 'tests/test_baseline_docs_pilot.py'
+  schedule:
+    - cron: '47 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: baseline-docs-pilot
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      plan: ${{ steps.inspect.outputs.plan }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/baseline_docs_pilot.py --self-test
+      - run: python3 -m unittest discover -s tests -p test_baseline_docs_pilot.py -v
+      - id: inspect
+        run: python3 scripts/baseline_docs_pilot.py --audit
+  publish:
+    needs: audit
+    if: >-
+      ${{ needs.audit.outputs.plan == 'true' &&
+          github.repository == 'amirnasresfahani01/house-price-prediction' &&
+          github.ref == 'refs/heads/main' &&
+          (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
+          vars.ENABLE_BASELINE_DOC_PR == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/baseline_docs_pilot.py --publish
+        env:
+          GH_TOKEN: ${{ github.token }}

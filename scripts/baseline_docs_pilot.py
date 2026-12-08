@@ -4,7 +4,7 @@ import base64
 import hashlib
 import json
 import os
-from pathlib import Path
+import subprocess
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -65,7 +65,9 @@ def self_test():
     print("Self-tests passed: 6/6")
 
 def audit():
-    status, data = plan({p: Path(p).read_bytes() for p in SOURCES}, SOURCES)
+    # Hash the committed bytes, independent of checkout line-ending conversion.
+    files = {p: subprocess.check_output(["git", "show", "HEAD:" + p]) for p in SOURCES}
+    status, data = plan(files, SOURCES)
     print("Audit:", status)
     if data:
         print("Proposed README blob:", blob(data))

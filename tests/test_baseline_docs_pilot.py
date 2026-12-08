@@ -3,7 +3,7 @@ import base64
 import io
 import json
 import os
-from pathlib import Path
+import subprocess
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
@@ -15,7 +15,9 @@ HEAD = "a" * 40
 
 class MockGitHub:
     def __init__(self):
-        self.files = {name: Path(name).read_bytes() for name in pilot.SOURCES}
+        # Read committed bytes, not platform-dependent checkout line endings.
+        self.files = {name: subprocess.check_output(["git", "show", "HEAD:" + name])
+                      for name in pilot.SOURCES}
         self.protected = True
         self.branch_exists = False
         self.pr_exists = False

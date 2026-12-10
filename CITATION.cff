@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite this project by repository URL and the exact commit used. Cite the source dataset separately."
+title: "House Price Prediction"
+authors:
+  - family-names: "Nasr Esfahani"
+    given-names: "Amir"
+type: software
+repository-code: "https://github.com/amirnasresfahani01/house-price-prediction"
+url: "https://github.com/amirnasresfahani01/house-price-prediction"

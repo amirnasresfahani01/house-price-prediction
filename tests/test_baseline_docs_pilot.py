@@ -3,7 +3,6 @@ import base64
 import io
 import json
 import os
-import subprocess
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
@@ -13,11 +12,18 @@ from scripts import baseline_docs_pilot as pilot
 
 HEAD = "a" * 40
 
+# Stable offline fixtures model an approved source snapshot. The production
+# source hashes deliberately remain unchanged when live documentation changes.
+FIXTURES = {
+    "README.md": b"# Housing baseline\n\n### Evaluation protocol\n\nHistorical notes.\n",
+    ".github/workflows/baseline.yml": b"steps:\n  - run: python -B -m unittest discover -s tests -v\n",
+    "tests/test_baseline.py": b"class BaselineTests(unittest.TestCase): pass\n",
+}
+EXPECTED = {name: pilot.blob(raw) for name, raw in FIXTURES.items()}
+
 class MockGitHub:
     def __init__(self):
-        # Read committed bytes, not platform-dependent checkout line endings.
-        self.files = {name: subprocess.check_output(["git", "show", "HEAD:" + name])
-                      for name in pilot.SOURCES}
+        self.files = dict(FIXTURES)
         self.protected = True
         self.branch_exists = False
         self.pr_exists = False
@@ -75,6 +81,9 @@ class MockGitHub:
 class PublicationTests(unittest.TestCase):
     def setUp(self):
         self.api = MockGitHub()
+        self.sources_patch = patch.object(pilot, "SOURCES", EXPECTED)
+        self.sources_patch.start()
+        self.addCleanup(self.sources_patch.stop)
         self.env = {"GITHUB_REPOSITORY": pilot.REPO, "GITHUB_REF": "refs/heads/main",
                     "GITHUB_EVENT_NAME": "workflow_dispatch", "GH_TOKEN": "mock-only"}
         self.env_patch = patch.dict(os.environ, self.env, clear=True)
@@ -88,7 +97,9 @@ class PublicationTests(unittest.TestCase):
         pilot.publish()
         self.assertEqual([(m, p) for m, p, _ in self.api.writes],
                          [("POST", "/git/refs"), ("PUT", "/contents/README.md"), ("POST", "/pulls")])
-        self.assertEqual(pilot.blob(self.api.readme), "9d199c258ff8f4f32e295c8919bceacbde931788")
+        expected = FIXTURES["README.md"].replace(
+            pilot.ANCHOR.encode(), pilot.ADDITION.encode() + pilot.ANCHOR.encode(), 1)
+        self.assertEqual(self.api.readme, expected)
         self.assertEqual(self.api.readme.replace(pilot.ADDITION.encode(), b"", 1), self.api.files["README.md"])
         pilot.publish()
         self.assertEqual(len(self.api.writes), 3)
@@ -101,6 +112,21 @@ class PublicationTests(unittest.TestCase):
 
     def test_changed_source_refused(self):
         self.api.files["README.md"] += b"\nChanged"
+        pilot.publish()
+        self.assertEqual(self.api.writes, [])
+
+    def test_changed_workflow_refused(self):
+        self.api.files[".github/workflows/baseline.yml"] += b"\n# Changed"
+        pilot.publish()
+        self.assertEqual(self.api.writes, [])
+
+    def test_changed_baseline_tests_refused(self):
+        self.api.files["tests/test_baseline.py"] += b"\n# Changed"
+        pilot.publish()
+        self.assertEqual(self.api.writes, [])
+
+    def test_already_documented_does_not_publish(self):
+        self.api.files["README.md"] += b"\n" + pilot.COMMAND.encode()
         pilot.publish()
         self.assertEqual(self.api.writes, [])
 

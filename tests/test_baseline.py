@@ -1,6 +1,7 @@
 import unittest
 
 import pandas as pd
+from sklearn.model_selection import train_test_split
 
 from src.train_model import DEFAULT_DATA, evaluate
 
@@ -29,3 +30,33 @@ class BaselineTests(unittest.TestCase):
         for name in ("median", "ridge"):
             for metric in ("cv_mae_mean", "cv_rmse_mean"):
                 self.assertGreaterEqual(report[name][metric], 0)
+
+    def test_missing_predictor_is_rejected(self):
+        data = pd.read_csv(DEFAULT_DATA)
+        with self.assertRaisesRegex(ValueError, "Missing required columns: GrLivArea"):
+            evaluate(data.drop(columns=["GrLivArea"]))
+
+    def test_nonnumeric_target_is_rejected(self):
+        data = pd.read_csv(DEFAULT_DATA)
+        data["SalePrice"] = data["SalePrice"].astype(str)
+        with self.assertRaisesRegex(ValueError, "SalePrice"):
+            evaluate(data)
+
+    def test_missing_predictors_and_unseen_holdout_category(self):
+        data = pd.read_csv(DEFAULT_DATA)
+        train, holdout = train_test_split(
+            data.index, test_size=0.2, random_state=42
+        )
+        data.loc[train[0], "GrLivArea"] = float("nan")
+        data.loc[train[1], "Neighborhood"] = float("nan")
+        data.loc[holdout[0], "Neighborhood"] = "synthetic-unseen-neighborhood"
+        before = data.copy(deep=True)
+        report = evaluate(data)
+        self.assertEqual(report["test_rows"], 292)
+        self.assertGreater(report["ridge"]["mae"], 0)
+        self.assertGreaterEqual(report["ridge"]["rmse"], report["ridge"]["mae"])
+        pd.testing.assert_frame_equal(data, before)
+
+    def test_repeated_evaluation_is_deterministic(self):
+        data = pd.read_csv(DEFAULT_DATA)
+        self.assertEqual(evaluate(data), evaluate(data))

@@ -2,11 +2,17 @@
 
 [![Automated checks](https://github.com/amirnasresfahani01/house-price-prediction/actions/workflows/baseline.yml/badge.svg?branch=main)](https://github.com/amirnasresfahani01/house-price-prediction/actions/workflows/baseline.yml)
 
+## Start here
+
+For the current reproducible regression baseline, use [the training command](#run-the-regression-baseline) and [evaluation protocol](#evaluation-protocol). The [verified Ubuntu evaluation](#verified-ubuntu-evaluation) reports MAE and RMSE against a median baseline on a fixed held-out split. The notebook model comparison and saved model described below are historical examples, not the current baseline output. No serialized model needs to be loaded to run the reproducible baseline.
+
 ## Project Overview
 
 This project demonstrates a complete **end-to-end data science workflow** for predicting house prices using the Ames Housing dataset.
 
-![Model Comparison](assets/model_comparison.png)
+![Historical notebook model comparison](assets/model_comparison.png)
+
+*Historical notebook comparison; see the verified baseline evaluation for the current reproducible protocol.*
 
 The goal of this project is to build machine learning models that can estimate the sale price of a house based on different property features such as living area, overall quality, garage size, and other housing characteristics.
 

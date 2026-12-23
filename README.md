@@ -1,10 +1,72 @@
-# House Price Prediction — End-to-End Data Science Project
+# House Price Prediction
+
+Estimate Ames home prices from six property features using Ridge regression and a median baseline.
 
 [![Automated checks](https://github.com/amirnasresfahani01/house-price-prediction/actions/workflows/baseline.yml/badge.svg?branch=main)](https://github.com/amirnasresfahani01/house-price-prediction/actions/workflows/baseline.yml)
 
-## Start here
+[Run locally](#run-the-regression-baseline) · [Evaluation protocol](#evaluation-protocol) · [Full report](docs/verified-baseline-evaluation.md) · [Notebook archive](#notebook-archive)
 
-For the current reproducible regression baseline, use [the training command](#run-the-regression-baseline) and [evaluation protocol](#evaluation-protocol). The [verified Ubuntu evaluation](#verified-ubuntu-evaluation) reports MAE and RMSE against a median baseline on a fixed held-out split. The notebook model comparison and saved model described below are historical examples, not the current baseline output. No serialized model needs to be loaded to run the reproducible baseline.
+[![292 held-out homes   •   Mean absolute error in sale-price units. Median baseline 59,568.25, Ridge 22,331.01](assets/results-summary.svg)](docs/verified-baseline-evaluation.md)
+
+Ridge reduced the average absolute error by 37,237.24 sale-price units on this split. The result does not establish accuracy in other housing markets.
+
+## Run the regression baseline
+
+Supply at least seven rows with finite numeric sale prices. Six rows leave only four training examples after the 20% holdout, too few for five folds.
+
+
+Use Python 3.12 in a local virtual environment and run:
+
+```bash
+python -m pip install -r requirements-baseline.txt
+python -m src.train_model
+```
+
+The command trains a Ridge model and a median baseline on the same seeded
+80/20 split. Imputation, scaling, and neighborhood encoding fit only on the
+training split. It prints held-out MAE and RMSE in sale-price units without
+loading or creating a serialized model. The printed baseline is separate
+from the historical notebook results.
+
+In the verified Windows run, Ridge reached MAE 22,330.84 and RMSE 36,453.10 on 292 held-out rows. The median baseline reached MAE 59,568.25 and RMSE 88,667.17 on the same split.
+
+### Evaluation protocol
+
+The fixed 80/20 split uses random seed 42. The training portion is evaluated with shuffled five-fold KFold cross-validation (seed 42). Each Ridge fold fits its own preprocessing pipeline; the held-out test portion is excluded from cross-validation. Both Ridge and the median baseline report mean validation MAE and RMSE alongside final held-out MAE and RMSE.
+
+| JSON field | Meaning |
+| --- | --- |
+| `cv_mae_mean` | Mean validation absolute error across five training folds |
+| `cv_rmse_mean` | Mean of the five validation RMSE values |
+| `mae`, `rmse` | Errors on the independent test split |
+
+Missing required columns or missing/non-numeric target values are rejected. The previously documented Windows figures are historical held-out results, not newly measured cross-validation results. See the [CI workflow](.github/workflows/baseline.yml) for automated execution.
+
+### Verified Ubuntu evaluation
+
+Source revision: [`c23fcd7`](https://github.com/amirnasresfahani01/house-price-prediction/commit/c23fcd77b406aa2287c6646789f1378332cbf135). The [Ubuntu CI job](https://github.com/amirnasresfahani01/house-price-prediction/actions/runs/47938978160/job/147047119856) completed successfully on 2026-12-07; all four unit tests passed. 1,168 training rows; 292 held-out rows.
+
+| Metric | Median baseline | Ridge |
+| --- | ---: | ---: |
+| Mean CV MAE | 54586.14 | 22392.05 |
+| Mean CV RMSE | 78860.09 | 36036.59 |
+| Test MAE | 59568.25 | 22331.01 |
+| Test RMSE | 88667.17 | 36453.25 |
+
+Five-fold means are not confidence intervals. The single held-out split does not establish performance on other housing markets. Results are recorded from the cited Ubuntu execution and may vary slightly across environments. See the run for evidence rather than treating this table as a live status indicator.
+
+### Visual evaluation
+
+![Verified baseline evaluation](assets/verified-baseline-evaluation.svg)
+
+[Read the visual evaluation report](docs/verified-baseline-evaluation.md).
+
+## Notebook archive
+
+<details>
+<summary>Explore historical models, figures and notebook instructions</summary>
+
+These earlier experiments use a separate workflow. Use the commands above to reproduce the baseline.
 
 ## Project Overview
 
@@ -202,51 +264,4 @@ Possible improvements to this project include:
 
 Amir Nasr Esfahani
 
-
-## Run the regression baseline
-
-Use Python 3.12 in a local virtual environment and run:
-
-```bash
-python -m pip install -r requirements-baseline.txt
-python -m src.train_model
-```
-
-The command trains a Ridge model and a median baseline on the same seeded
-80/20 split. Imputation, scaling, and neighborhood encoding fit only on the
-training split. It prints held-out MAE and RMSE in sale-price units without
-loading or creating a serialized model. The printed baseline is separate
-from the historical notebook results.
-
-In the verified Windows run, Ridge reached MAE 22,330.84 and RMSE 36,453.10 on 292 held-out rows. The median baseline reached MAE 59,568.25 and RMSE 88,667.17 on the same split.
-
-### Evaluation protocol
-
-The fixed 80/20 split uses random seed 42. The training portion is evaluated with shuffled five-fold KFold cross-validation (seed 42). Each Ridge fold fits its own preprocessing pipeline; the held-out test portion is excluded from cross-validation. Both Ridge and the median baseline report mean validation MAE and RMSE alongside final held-out MAE and RMSE.
-
-| JSON field | Meaning |
-| --- | --- |
-| `cv_mae_mean` | Mean validation absolute error across five training folds |
-| `cv_rmse_mean` | Mean of the five validation RMSE values |
-| `mae`, `rmse` | Errors on the independent test split |
-
-Missing required columns or missing/non-numeric target values are rejected. The previously documented Windows figures are historical held-out results, not newly measured cross-validation results. See the [CI workflow](.github/workflows/baseline.yml) for automated execution.
-
-### Verified Ubuntu evaluation
-
-Source revision: [`c23fcd7`](https://github.com/amirnasresfahani01/house-price-prediction/commit/c23fcd77b406aa2287c6646789f1378332cbf135). The [Ubuntu CI job](https://github.com/amirnasresfahani01/house-price-prediction/actions/runs/47938978160/job/147047119856) completed successfully on 2026-12-07; all four unit tests passed. 1,168 training rows; 292 held-out rows.
-
-| Metric | Median baseline | Ridge |
-| --- | ---: | ---: |
-| Mean CV MAE | 54586.14 | 22392.05 |
-| Mean CV RMSE | 78860.09 | 36036.59 |
-| Test MAE | 59568.25 | 22331.01 |
-| Test RMSE | 88667.17 | 36453.25 |
-
-Five-fold means are not confidence intervals. The single held-out split does not establish performance on other housing markets. Results are recorded from the cited Ubuntu execution and may vary slightly across environments. See the run for evidence rather than treating this table as a live status indicator.
-
-### Visual evaluation
-
-![Verified baseline evaluation](assets/verified-baseline-evaluation.svg)
-
-[Read the visual evaluation report](docs/verified-baseline-evaluation.md).
+</details>

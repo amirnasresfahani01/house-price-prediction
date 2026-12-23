@@ -4,6 +4,8 @@
 
 ## Start here
 
+Supply at least seven rows with finite numeric sale prices. Six rows leave only four training examples after the 20% holdout, too few for five folds.
+
 For the current reproducible regression baseline, use [the training command](#run-the-regression-baseline) and [evaluation protocol](#evaluation-protocol). The [verified Ubuntu evaluation](#verified-ubuntu-evaluation) reports MAE and RMSE against a median baseline on a fixed held-out split. The notebook model comparison and saved model described below are historical examples, not the current baseline output. No serialized model needs to be loaded to run the reproducible baseline.
 
 ## Project Overview

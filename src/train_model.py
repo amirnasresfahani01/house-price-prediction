@@ -56,6 +56,9 @@ def evaluate(data: pd.DataFrame) -> dict:
             "mae": round(mean_absolute_error(y_test, prediction), 2),
             "rmse": round(mean_squared_error(y_test, prediction) ** 0.5, 2),
         }
+        errors = abs(y_test - prediction)
+        report[name]["median_absolute_error"] = round(float(errors.median()), 2)
+        report[name]["p90_absolute_error"] = round(float(errors.quantile(0.9)), 2)
     return report
 
 

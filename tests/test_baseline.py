@@ -7,6 +7,12 @@ from src.train_model import DEFAULT_DATA, evaluate
 
 
 class BaselineTests(unittest.TestCase):
+    def test_holdout_diagnostics(self):
+        report = evaluate(pd.read_csv(DEFAULT_DATA))
+        metrics = report["ridge"]
+        self.assertGreater(metrics["p90_absolute_error"], metrics["median_absolute_error"])
+        self.assertGreaterEqual(metrics["median_absolute_error"], 0)
+
     def test_infinite_prices_and_insufficient_training_rows(self):
         data = pd.read_csv(DEFAULT_DATA)
         with self.assertRaisesRegex(ValueError, "7 rows"):

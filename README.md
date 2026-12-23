@@ -1,5 +1,7 @@
 # House Price Prediction
 
+[Download the PDF](docs/project-report.pdf) · [Interactive report](docs/dashboard.html) (download and open locally)
+
 Estimate Ames home prices from six property features using Ridge regression and a median baseline.
 
 [![Automated checks](https://github.com/amirnasresfahani01/house-price-prediction/actions/workflows/baseline.yml/badge.svg?branch=main)](https://github.com/amirnasresfahani01/house-price-prediction/actions/workflows/baseline.yml)
@@ -9,6 +11,28 @@ Estimate Ames home prices from six property features using Ridge regression and 
 [![292 held-out homes   •   Mean absolute error in sale-price units. Median baseline 59,568.25, Ridge 22,331.01](assets/results-summary.svg)](docs/verified-baseline-evaluation.md)
 
 Ridge reduced the average absolute error by 37,237.24 sale-price units on this split. The result does not establish accuracy in other housing markets.
+
+## Boosted trees and SHAP
+
+Use a **separate Python 3.12 environment** for this comparison. The older Ridge dependencies remain isolated.
+
+```sh
+python -m pip install -r requirements-trees.txt
+python compare_trees.py
+```
+
+| Fixed test split | MAE in sale-price units |
+| --- | ---: |
+| XGBoost | 17,808.90 |
+| CatBoost | 17,859.70 |
+
+These recorded Windows results use 1,168 training homes, 292 test homes, seed 42 and the same six inputs as Ridge. The models use training-defined dummy columns. The small gap on this reused split cannot establish a dependable ranking.
+
+CatBoost's native TreeSHAP values sum to each prediction with the base value included. The largest mean absolute contributions were above-ground living area (22,074.56) and overall quality (18,600.94). Neighborhood dummy contributions are summed per home before taking absolute values. These are associations learned by a model.
+
+## Error distribution
+
+Compare `median_absolute_error` and `p90_absolute_error` in the output. The latter estimates an error threshold exceeded by roughly one in ten test homes. Both use the same test split and sale-price units as MAE.
 
 ## Run the regression baseline
 

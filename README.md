@@ -1,6 +1,6 @@
 # House Price Prediction
 
-[Download the PDF](docs/project-report.pdf) · [Interactive report](docs/dashboard.html) (download and open locally)
+[Portfolio](https://amirnasresfahani01.github.io/amirnasresfahani01/) · [Interactive report](https://amirnasresfahani01.github.io/amirnasresfahani01/report-2.html) · [Download PDF](docs/project-report.pdf)
 
 Estimate Ames home prices from six property features using Ridge regression and a median baseline.
 

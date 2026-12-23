@@ -7,6 +7,14 @@ from src.train_model import DEFAULT_DATA, evaluate
 
 
 class BaselineTests(unittest.TestCase):
+    def test_infinite_prices_and_insufficient_training_rows(self):
+        data = pd.read_csv(DEFAULT_DATA)
+        with self.assertRaisesRegex(ValueError, "7 rows"):
+            evaluate(data.head(6))
+        for price in (float("inf"), float("-inf")):
+            with self.assertRaisesRegex(ValueError, "finite"):
+                evaluate(data.assign(SalePrice=price))
+
     def test_holdout_and_error_comparison(self):
         report = evaluate(pd.read_csv(DEFAULT_DATA))
         self.assertEqual((report["train_rows"], report["test_rows"]), (1168, 292))

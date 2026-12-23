@@ -25,6 +25,10 @@ def evaluate(data: pd.DataFrame) -> dict:
         raise ValueError(f"Missing required columns: {', '.join(missing)}")
     if data["SalePrice"].isna().any() or not pd.api.types.is_numeric_dtype(data["SalePrice"]):
         raise ValueError("SalePrice must contain numeric, nonmissing values")
+    if data["SalePrice"].isin([float("inf"), float("-inf")]).any():
+        raise ValueError("SalePrice must contain finite values")
+    if len(data) < 7:
+        raise ValueError("At least 7 rows are needed for five training folds after holdout")
     features = data[NUMERIC + CATEGORICAL]
     target = data["SalePrice"]
     x_train, x_test, y_train, y_test = train_test_split(

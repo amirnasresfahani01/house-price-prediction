@@ -108,3 +108,5 @@ Five-fold means are not confidence intervals. The single held-out split does not
 Six earlier [notebooks](notebooks) cover cleaning, exploration and a comparison of five regression models. Their workflow is described in the [notebook archive](docs/notebook-archive.md).
 
 **Author:** [Amir Nasr Esfahani](https://github.com/amirnasresfahani01) · [Citation](CITATION.cff)
+
+The code is under the [MIT licence](LICENSE). The licence does not cover the housing dataset in `data/`.

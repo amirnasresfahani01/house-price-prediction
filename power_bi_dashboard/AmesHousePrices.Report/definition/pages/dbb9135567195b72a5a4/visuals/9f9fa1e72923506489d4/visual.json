@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "9f9fa1e72923506489d4",
+  "position": {
+    "x": 1012,
+    "y": 90,
+    "z": 181012,
+    "width": 233,
+    "height": 95,
+    "tabOrder": 181012
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Homes"
+                    }
+                  },
+                  "Property": "Price per Sq Ft"
+                }
+              },
+              "queryRef": "Homes.Price per Sq Ft",
+              "nativeQueryRef": "Price per Sq Ft"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

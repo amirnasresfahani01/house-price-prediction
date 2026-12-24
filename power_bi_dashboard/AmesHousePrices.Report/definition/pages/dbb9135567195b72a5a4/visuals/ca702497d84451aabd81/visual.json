@@ -1,0 +1,96 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "ca702497d84451aabd81",
+  "position": {
+    "x": 650,
+    "y": 200,
+    "z": 400650,
+    "width": 610,
+    "height": 245,
+    "tabOrder": 400650
+  },
+  "visual": {
+    "visualType": "scatterChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Homes"
+                    }
+                  },
+                  "Property": "Home"
+                }
+              },
+              "queryRef": "Homes.Home",
+              "nativeQueryRef": "Home"
+            }
+          ]
+        },
+        "X": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Homes"
+                    }
+                  },
+                  "Property": "Average Living Area"
+                }
+              },
+              "queryRef": "Homes.Average Living Area",
+              "nativeQueryRef": "Average Living Area"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Homes"
+                    }
+                  },
+                  "Property": "Average Price"
+                }
+              },
+              "queryRef": "Homes.Average Price",
+              "nativeQueryRef": "Average Price"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Living area and sale price, one dot per home'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

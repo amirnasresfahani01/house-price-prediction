@@ -61,6 +61,11 @@ python -B -m unittest discover -s tests -v
 
 ### Evaluation protocol
 
+Both models share one fixed 80/20 split (seed 42). Five-fold cross-validation uses only the training part.
+
+<details>
+<summary>Evaluation protocol and verified Ubuntu run</summary>
+
 The fixed 80/20 split uses random seed 42. The training portion is evaluated with shuffled five-fold KFold cross-validation (seed 42). Each Ridge fold fits its own preprocessing pipeline; the held-out test portion is excluded from cross-validation. Both Ridge and the median baseline report mean validation MAE and RMSE alongside final held-out MAE and RMSE.
 
 | JSON field | Meaning |
@@ -71,7 +76,7 @@ The fixed 80/20 split uses random seed 42. The training portion is evaluated wit
 
 Missing required columns or missing/non-numeric target values are rejected. The previously documented Windows figures are historical held-out results, not newly measured cross-validation results. See the [CI workflow](.github/workflows/baseline.yml) for automated execution.
 
-### Verified Ubuntu evaluation
+**Verified Ubuntu evaluation**
 
 Source revision: [`c23fcd7`](https://github.com/amirnasresfahani01/house-price-prediction/commit/c23fcd77b406aa2287c6646789f1378332cbf135). The [Ubuntu CI job](https://github.com/amirnasresfahani01/house-price-prediction/actions/runs/47938978160/job/147047119856) completed successfully on 2026-12-07; all four unit tests passed. 1,168 training rows; 292 held-out rows.
 
@@ -83,6 +88,8 @@ Source revision: [`c23fcd7`](https://github.com/amirnasresfahani01/house-price-p
 | Test RMSE | 88667.17 | 36453.25 |
 
 Five-fold means are not confidence intervals. The single held-out split does not establish performance on other housing markets. Results are recorded from the cited Ubuntu execution and may vary slightly across environments. See the run for evidence rather than treating this table as a live status indicator.
+
+</details>
 
 ### Visual evaluation
 
